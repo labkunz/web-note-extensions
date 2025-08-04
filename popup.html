@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>網頁筆記</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="header">
+    <h2>📝 我的網頁筆記</h2>
+    <div class="stats">
+      <span id="note-count">0 筆筆記</span>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="搜尋筆記...">
+  </div>
+
+  <div class="notes-container">
+    <div id="notes-list">
+      <!-- 筆記項目將在這裡動態生成 -->
+    </div>
+    
+    <div id="empty-state" class="empty-state" style="display: none;">
+      <div class="empty-icon">📄</div>
+      <p>還沒有任何筆記</p>
+      <p class="empty-hint">選取網頁文字並右鍵選擇「加入我的筆記」開始使用</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button id="clear-all-btn" class="clear-btn">清除所有筆記</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
