@@ -33,8 +33,12 @@ function setupEventListeners() {
 
 // 載入筆記
 function loadNotes() {
+  console.log('[POPUP] loadNotes')
+
   try {
+    console.log('[POPUP]', localStorage.getItem('webNotes'))
     allNotes = JSON.parse(localStorage.getItem('webNotes') || '[]');
+    console.log('[POPUP]', allNotes.length)
     filteredNotes = [...allNotes];
     updateDisplay();
   } catch (error) {
