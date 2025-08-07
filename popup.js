@@ -33,20 +33,20 @@ function setupEventListeners() {
 
 // 載入筆記
 function loadNotes() {
-  console.log('[POPUP] loadNotes')
+  console.log('[POPUP] 開始載入筆記');
 
-  try {
-    console.log('[POPUP]', localStorage.getItem('webNotes'))
-    allNotes = JSON.parse(localStorage.getItem('webNotes') || '[]');
-    console.log('[POPUP]', allNotes.length)
-    filteredNotes = [...allNotes];
+  chrome.storage.local.get(['webNotes'], (result) => {
+    if (chrome.runtime.lastError) {
+      console.error('[POPUP] 載入筆記時發生錯誤:', chrome.runtime.lastError);
+      allNotes = [];
+      filteredNotes = [];
+    } else {
+      allNotes = result.webNotes || [];
+      console.log('[POPUP] 載入筆記成功，總數:', allNotes.length);
+      filteredNotes = [...allNotes];
+    }
     updateDisplay();
-  } catch (error) {
-    console.error('載入筆記時發生錯誤:', error);
-    allNotes = [];
-    filteredNotes = [];
-    updateDisplay();
-  }
+  });
 }
 
 // 篩選筆記
@@ -170,22 +170,40 @@ function bindNoteEvents() {
 // 刪除單個筆記
 function deleteNote(noteId) {
   if (confirm('確定要刪除這筆筆記嗎？')) {
-    allNotes = allNotes.filter(note => note.id !== noteId);
-    localStorage.setItem('webNotes', JSON.stringify(allNotes));
+    console.log('[POPUP] 刪除筆記:', noteId);
     
-    // 重新篩選和顯示
-    const searchTerm = searchInput.value.toLowerCase().trim();
-    filterNotes(searchTerm);
+    allNotes = allNotes.filter(note => note.id !== noteId);
+    
+    chrome.storage.local.set({ 'webNotes': allNotes }, () => {
+      if (chrome.runtime.lastError) {
+        console.error('[POPUP] 刪除筆記失敗:', chrome.runtime.lastError);
+      } else {
+        console.log('[POPUP] 筆記刪除成功，剩餘數量:', allNotes.length);
+        
+        // 重新篩選和顯示
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        filterNotes(searchTerm);
+      }
+    });
   }
 }
 
 // 清除所有筆記
 function clearAllNotes() {
+  console.log('[POPUP] 清除所有筆記');
+  
   allNotes = [];
   filteredNotes = [];
-  localStorage.removeItem('webNotes');
-  searchInput.value = '';
-  updateDisplay();
+  
+  chrome.storage.local.remove(['webNotes'], () => {
+    if (chrome.runtime.lastError) {
+      console.error('[POPUP] 清除筆記失敗:', chrome.runtime.lastError);
+    } else {
+      console.log('[POPUP] 所有筆記清除成功');
+      searchInput.value = '';
+      updateDisplay();
+    }
+  });
 }
 
 // 更新清除按鈕狀態

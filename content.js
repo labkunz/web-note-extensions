@@ -106,8 +106,10 @@ function showNoteInputDialog(selectedText, pageUrl, pageTitle) {
   });
 }
 
-// 儲存筆記到localStorage
+// 儲存筆記到Chrome Storage
 function saveNote(selectedText, userNote, pageUrl, pageTitle) {
+  console.log('[CONTENT] 開始儲存筆記');
+  
   const note = {
     id: Date.now().toString(),
     selectedText: selectedText,
@@ -118,19 +120,28 @@ function saveNote(selectedText, userNote, pageUrl, pageTitle) {
     domain: new URL(pageUrl).hostname
   };
 
-  // 獲取現有筆記
-  const existingNotes = JSON.parse(localStorage.getItem('webNotes') || '[]');
-  
-  // 添加新筆記
-  existingNotes.unshift(note);
-  
-  // 儲存回localStorage
-  localStorage.setItem('webNotes', JSON.stringify(existingNotes));
-
-  // 通知background script
-  chrome.runtime.sendMessage({
-    action: "saveNote",
-    note: note
+  // 先讀取現有筆記
+  chrome.storage.local.get(['webNotes'], (result) => {
+    const existingNotes = result.webNotes || [];
+    console.log('[CONTENT] 現有筆記數量:', existingNotes.length);
+    
+    // 添加新筆記到開頭
+    existingNotes.unshift(note);
+    
+    // 儲存回Chrome Storage
+    chrome.storage.local.set({ 'webNotes': existingNotes }, () => {
+      if (chrome.runtime.lastError) {
+        console.error('[CONTENT] 儲存失敗:', chrome.runtime.lastError);
+      } else {
+        console.log('[CONTENT] 筆記儲存成功，總數:', existingNotes.length);
+        
+        // 通知background script
+        chrome.runtime.sendMessage({
+          action: "saveNote",
+          note: note
+        });
+      }
+    });
   });
 }
 
